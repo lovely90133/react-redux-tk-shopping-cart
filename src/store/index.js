@@ -8,4 +8,14 @@ const store = configureStore({
     products: productSlice.reducer,
   },
 });
+
+store.subscribe(() => {
+  try {
+    const cartState = store.getState().cart;
+    localStorage.setItem("cartState", JSON.stringify(cartState));
+  } catch (err) {
+    console.error("Failed to save cart state:", err);
+  }
+});
+
 export default store;
