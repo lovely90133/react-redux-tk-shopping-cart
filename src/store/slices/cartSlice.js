@@ -15,8 +15,8 @@ const loadState = () => {
 const savedState = loadState();
 
 const initialState = savedState || {
-  cartProductIDs: [],
-  savedForLaterIDs: [],
+  cartProducts: {},
+  savedForLater: {},
 };
 
 const cartSlice = createSlice({
@@ -24,72 +24,65 @@ const cartSlice = createSlice({
   initialState,
   reducers: {
     addToCart: (state, action) => {
-      console.log(
-        "cartProductIDs: ",
-        state.cartProductIDs,
-        "action.payload: ",
-        action.payload
-      );
-      state.cartProductIDs = [action.payload, ...state.cartProductIDs];
-      state.savedForLaterIDs = state.savedForLaterIDs.filter(
-        (id) => id !== action.payload
-      );
+      const productId = action.payload;
+      if (state.cartProducts[productId]) {
+        state.cartProducts[productId] += 1;
+      } else {
+        state.cartProducts[productId] = 1;
+      }
+      if (state.savedForLater[productId]) {
+        delete state.savedForLater[productId];
+      }
     },
     removeFromCart: (state, action) => {
-      console.log(
-        "cartProductIDs: ",
-        state.cartProductIDs,
-        "action.payload: ",
-        action.payload
-      );
-      const indexOfId = state.cartProductIDs.indexOf(action.payload);
-      if (indexOfId > -1) {
-        state.cartProductIDs.splice(indexOfId, 1);
+      const productId = action.payload;
+      if (state.cartProducts[productId]) {
+        if (state.cartProducts[productId] > 1) {
+          state.cartProducts[productId] -= 1;
+        } else {
+          delete state.cartProducts[productId];
+        }
       }
     },
     clearAllItems: (state) => {
-      state.cartProductIDs = [];
+      state.cartProducts = {};
     },
     saveForLater: (state, action) => {
-      console.log(
-        "saveForLater - cartProductIDs: ",
-        state.cartProductIDs,
-        "action.payload: ",
-        action.payload
-      );
-      const indexOfId = state.cartProductIDs.indexOf(action.payload);
-      if (indexOfId > -1) {
-        state.cartProductIDs.splice(indexOfId, 1);
-      }
-      if (!state.savedForLaterIDs.includes(action.payload)) {
-        state.savedForLaterIDs = [action.payload, ...state.savedForLaterIDs];
+      const productId = action.payload;
+      const quantity = state.cartProducts[productId];
+      if (quantity) {
+        delete state.cartProducts[productId];
+        if (state.savedForLater[productId]) {
+          state.savedForLater[productId] += quantity;
+        } else {
+          state.savedForLater[productId] = quantity;
+        }
       }
     },
     moveToCart: (state, action) => {
-      console.log(
-        "moveToCart - savedForLaterIDs: ",
-        state.savedForLaterIDs,
-        "action.payload: ",
-        action.payload
-      );
-      const indexOfId = state.savedForLaterIDs.indexOf(action.payload);
-      if (indexOfId > -1) {
-        state.savedForLaterIDs.splice(indexOfId, 1);
-      }
-      if (!state.cartProductIDs.includes(action.payload)) {
-        state.cartProductIDs = [action.payload, ...state.cartProductIDs];
+      const productId = action.payload;
+      const quantity = state.savedForLater[productId];
+      if (quantity) {
+        delete state.savedForLater[productId];
+        if (state.cartProducts[productId]) {
+          state.cartProducts[productId] += quantity;
+        } else {
+          state.cartProducts[productId] = quantity;
+        }
       }
     },
     removeFromSaved: (state, action) => {
-      console.log(
-        "removeFromSaved - savedForLaterIDs: ",
-        state.savedForLaterIDs,
-        "action.payload: ",
-        action.payload
-      );
-      const indexOfId = state.savedForLaterIDs.indexOf(action.payload);
-      if (indexOfId > -1) {
-        state.savedForLaterIDs.splice(indexOfId, 1);
+      const productId = action.payload;
+      if (state.savedForLater[productId]) {
+        delete state.savedForLater[productId];
+      }
+    },
+    updateQuantity: (state, action) => {
+      const { productId, quantity } = action.payload;
+      if (quantity <= 0) {
+        delete state.cartProducts[productId];
+      } else {
+        state.cartProducts[productId] = quantity;
       }
     },
   },

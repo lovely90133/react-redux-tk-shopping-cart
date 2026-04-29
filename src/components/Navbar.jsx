@@ -3,7 +3,11 @@ import "../styles/navbar.scss";
 import { useSelector } from "react-redux";
 
 const Navbar = () => {
-  const { cartProductIDs } = useSelector((state) => state.cart);
+  const { cartProducts } = useSelector((state) => state.cart);
+  const totalCartItems = Object.values(cartProducts).reduce(
+    (total, quantity) => total + quantity,
+    0
+  );
   return (
     <nav className="navbar">
       <NavLink to="/" end>
@@ -18,7 +22,9 @@ const Navbar = () => {
         className={({ isActive }) => `${isActive && "selected"}`}
       >
         <i className="bi bi-cart3" />
-        <sup className="cart-number">{cartProductIDs.length}</sup>
+        {totalCartItems > 0 && (
+          <sup className="cart-number">{totalCartItems}</sup>
+        )}
       </NavLink>
 
       <NavLink

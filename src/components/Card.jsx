@@ -3,7 +3,10 @@ import { cartActions } from "../store/slices/cartSlice";
 
 const Card = ({ id, name, price, imageUrl }) => {
   const dispatch = useDispatch();
-  const { cartProductIDs } = useSelector((state) => state.cart);
+  const { cartProducts } = useSelector((state) => state.cart);
+  const isInCart = cartProducts[id] !== undefined;
+  const quantity = cartProducts[id] || 0;
+  
   const handleAddToCart = (id) => {
     dispatch(cartActions.addToCart(id));
   };
@@ -20,7 +23,7 @@ const Card = ({ id, name, price, imageUrl }) => {
         <div className="card-body text-center">
           <h5 className="card-title">{name}</h5>
           <p className="card-text">${price}</p>
-          {!cartProductIDs.includes(id) && (
+          {!isInCart && (
             <button
               className="btn btn-primary"
               onClick={() => handleAddToCart(id)}
@@ -28,13 +31,22 @@ const Card = ({ id, name, price, imageUrl }) => {
               Add to cart
             </button>
           )}
-          {cartProductIDs.includes(id) && (
-            <button
-              className="btn btn-secondary"
-              onClick={() => handleRemoveFromCart(id)}
-            >
-              Remove From cart
-            </button>
+          {isInCart && (
+            <div className="cart-actions">
+              <button
+                className="btn btn-secondary quantity-btn-small"
+                onClick={() => handleRemoveFromCart(id)}
+              >
+                -
+              </button>
+              <span className="cart-quantity">In cart: {quantity}</span>
+              <button
+                className="btn btn-secondary quantity-btn-small"
+                onClick={() => handleAddToCart(id)}
+              >
+                +
+              </button>
+            </div>
           )}
         </div>
       </div>

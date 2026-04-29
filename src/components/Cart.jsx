@@ -5,23 +5,34 @@ import { cartActions } from "../store/slices/cartSlice";
 
 const Cart = () => {
   const dispatch = useDispatch();
-  const { cartProductIDs, savedForLaterIDs } = useSelector(
+  const { cartProducts, savedForLater } = useSelector(
     (state) => state.cart
   );
-  console.log("productList", productList);
-  console.log("cartProductIDs", cartProductIDs);
-  console.log("savedForLaterIDs", savedForLaterIDs);
 
-  const cartProducts = productList.products.filter((product) =>
-    cartProductIDs.includes(product.id)
+  const cartProductIds = Object.keys(cartProducts);
+  const savedForLaterIds = Object.keys(savedForLater);
+
+  const cartProductItems = productList.products
+    .filter((product) => cartProductIds.includes(String(product.id)))
+    .map((product) => ({
+      ...product,
+      quantity: cartProducts[product.id],
+    }));
+
+  const savedForLaterItems = productList.products
+    .filter((product) => savedForLaterIds.includes(String(product.id)))
+    .map((product) => ({
+      ...product,
+      quantity: savedForLater[product.id],
+    }));
+
+  const totalPrice = cartProductItems.reduce(
+    (total, product) => total + product.price * product.quantity,
+    0
   );
 
-  const savedProducts = productList.products.filter((product) =>
-    savedForLaterIDs.includes(product.id)
-  );
-
-  const totalPrice = cartProducts.reduce(
-    (total, product) => total + product.price,
+  const totalCartItems = cartProductItems.reduce(
+    (total, product) => total + product.quantity,
     0
   );
 
@@ -45,21 +56,26 @@ const Cart = () => {
     dispatch(cartActions.clearAllItems());
   };
 
-  console.log("cartProducts", cartProducts);
-  console.log("savedProducts", savedProducts);
+  const handleIncreaseQuantity = (id) => {
+    dispatch(cartActions.addToCart(id));
+  };
 
-  const hasItems = cartProducts.length > 0 || savedProducts.length > 0;
+  const handleDecreaseQuantity = (id) => {
+    dispatch(cartActions.removeFromCart(id));
+  };
+
+  const hasItems = cartProductItems.length > 0 || savedForLaterItems.length > 0;
 
   return (
     <div className="cart">
       {hasItems ? (
         <>
-          {cartProducts.length > 0 && (
+          {cartProductItems.length > 0 && (
             <div className="cart-product">
               <h3 className="header">
-                Items in cart ({cartProducts.length})
+                Items in cart ({totalCartItems} {totalCartItems === 1 ? 'item' : 'items'})
               </h3>
-              {cartProducts.map((product) => (
+              {cartProductItems.map((product) => (
                 <div key={product.id} className="row">
                   <img
                     className="item-image"
@@ -70,7 +86,29 @@ const Cart = () => {
                   <div className="item-info">
                     <h4>{product.name}</h4>
                     <p className="text-truncate">{product.detail}</p>
-                    <p className="item-price">${product.price}</p>
+                    <p className="item-price">
+                      ${product.price} 
+                      {product.quantity > 1 && (
+                        <span className="price-total">
+                          {' '}× {product.quantity} = ${(product.price * product.quantity).toFixed(2)}
+                        </span>
+                      )}
+                    </p>
+                    <div className="quantity-control">
+                      <button
+                        className="btn btn-outline-secondary quantity-btn"
+                        onClick={() => handleDecreaseQuantity(product.id)}
+                      >
+                        -
+                      </button>
+                      <span className="quantity-display">{product.quantity}</span>
+                      <button
+                        className="btn btn-outline-secondary quantity-btn"
+                        onClick={() => handleIncreaseQuantity(product.id)}
+                      >
+                        +
+                      </button>
+                    </div>
                     <div className="action-buttons">
                       <button
                         className="btn btn-primary"
@@ -83,6 +121,7 @@ const Cart = () => {
                         onClick={() => handleSaveForLater(product.id)}
                       >
                         <i className="bi bi-bookmark-fill" /> Save for Later
+                        {product.quantity > 1 && ` (${product.quantity} items)`}
                       </button>
                     </div>
                   </div>
@@ -91,7 +130,7 @@ const Cart = () => {
 
               {totalPrice > 0 && (
                 <div className="total-section">
-                  <p className="total-price">Total: ${totalPrice}</p>
+                  <p className="total-price">Total: ${totalPrice.toFixed(2)}</p>
                 </div>
               )}
 
@@ -106,12 +145,12 @@ const Cart = () => {
             </div>
           )}
 
-          {savedProducts.length > 0 && (
+          {savedForLaterItems.length > 0 && (
             <div className="saved-for-later">
               <h3 className="header">
-                Saved for Later ({savedProducts.length})
+                Saved for Later ({savedForLaterItems.length} {savedForLaterItems.length === 1 ? 'product' : 'products'})
               </h3>
-              {savedProducts.map((product) => (
+              {savedForLaterItems.map((product) => (
                 <div key={product.id} className="row saved-row">
                   <img
                     className="item-image"
@@ -122,13 +161,21 @@ const Cart = () => {
                   <div className="item-info">
                     <h4>{product.name}</h4>
                     <p className="text-truncate">{product.detail}</p>
-                    <p className="item-price saved-price">${product.price}</p>
+                    <p className="item-price saved-price">
+                      ${product.price}
+                      {product.quantity > 1 && (
+                        <span className="price-total">
+                          {' '}× {product.quantity} = ${(product.price * product.quantity).toFixed(2)}
+                        </span>
+                      )}
+                    </p>
                     <div className="action-buttons">
                       <button
                         className="btn btn-primary"
                         onClick={() => handleMoveToCart(product.id)}
                       >
                         <i className="bi bi-cart-plus" /> Move to Cart
+                        {product.quantity > 1 && ` (${product.quantity} items)`}
                       </button>
                       <button
                         className="btn btn-secondary"

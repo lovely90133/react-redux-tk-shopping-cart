@@ -41,4 +41,29 @@
   .btn.qty-right {
     margin-right: 1rem;
   }
+
+  .cart-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .quantity-btn-small {
+    width: 2.8rem;
+    height: 2.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 1.4rem;
+    font-weight: bold;
+  }
+
+  .cart-quantity {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: #666;
+  }
 }
