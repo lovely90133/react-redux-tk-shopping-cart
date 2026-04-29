@@ -1,21 +1,12 @@
-//import productList from "../data/productList.json";
-import { useDispatch, useSelector } from "react-redux";
+import productList from "../data/productList.json";
 import "../styles/home.scss";
 import Card from "./Card";
-import { useEffect } from "react";
-import { fetchAllProducts } from "../store/slices/productSlice";
 
 const Home = () => {
-  const { products } = useSelector((state) => state);
-
-  const dispatch = useDispatch();
-  useEffect(() => {
-    dispatch(fetchAllProducts("http://localhost:3000/products"));
-  }, [dispatch]);
   return (
     <div className="container product-catalogue">
       <div className="row">
-        {products.data?.map((product) => {
+        {productList.products.map((product) => {
           return (
             <Card
               key={product.id}

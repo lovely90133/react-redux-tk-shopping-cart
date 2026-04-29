@@ -37,6 +37,12 @@ const cartSlice = createSlice({
     removeFromCart: (state, action) => {
       const productId = action.payload;
       if (state.cartProducts[productId]) {
+        delete state.cartProducts[productId];
+      }
+    },
+    decreaseQuantity: (state, action) => {
+      const productId = action.payload;
+      if (state.cartProducts[productId]) {
         if (state.cartProducts[productId] > 1) {
           state.cartProducts[productId] -= 1;
         } else {

@@ -61,7 +61,7 @@ const Cart = () => {
   };
 
   const handleDecreaseQuantity = (id) => {
-    dispatch(cartActions.removeFromCart(id));
+    dispatch(cartActions.decreaseQuantity(id));
   };
 
   const hasItems = cartProductItems.length > 0 || savedForLaterItems.length > 0;
